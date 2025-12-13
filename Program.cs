@@ -1,5 +1,12 @@
+using BlogApp.Data.Concrete.EfCore;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<BlogContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("BlogApp"));
+});
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
