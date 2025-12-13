@@ -1,7 +1,10 @@
-﻿namespace BlogApp.Entity
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BlogApp.Entity
 {
     public class Post
     {
+        [Key]
         public int PostId { get; set; } 
         public string? Title { get; set; }
         public string? Content { get; set; }

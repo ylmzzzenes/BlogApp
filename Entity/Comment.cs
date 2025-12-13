@@ -1,7 +1,10 @@
-﻿namespace BlogApp.Entity
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BlogApp.Entity
 {
     public class Comment
     {
+        [Key]
         public int CommentId { get; set; }
         public string? Text { get; set; }
         public DateTime PublishedOn { get; set; }
