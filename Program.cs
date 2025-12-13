@@ -9,6 +9,8 @@ builder.Services.AddDbContext<BlogContext>(options =>
 });
 var app = builder.Build();
 
+SeedData.TestVerileriniDoldur(app);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("Home/Error");

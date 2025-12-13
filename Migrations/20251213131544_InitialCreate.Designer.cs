@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BlogApp.Migrations
 {
     [DbContext(typeof(BlogContext))]
-    [Migration("20251213091023_InitialCreate")]
+    [Migration("20251213131544_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
