@@ -1,0 +1,15 @@
+﻿@model List<Post>
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head><title></title></head>
+    <body>
+	@foreach (var post in Model)
+	{
+		<div>
+			<h2>@post.Title</h2>
+			<p>@post.Content</p>
+		</div>
+	}
+
+
+    </body>
+</html>
