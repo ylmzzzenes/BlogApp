@@ -1,3 +1,4 @@
+using BlogApp.Data.Abstract;
 using BlogApp.Data.Concrete.EfCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,8 @@ builder.Services.AddDbContext<BlogContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("BlogApp"));
 });
+
+builder.Services.AddScoped<IPostRepository,EfPostRepository>();
 var app = builder.Build();
 
 SeedData.TestVerileriniDoldur(app);
