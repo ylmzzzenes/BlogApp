@@ -14,6 +14,8 @@ var app = builder.Build();
 
 SeedData.TestVerileriniDoldur(app);
 
+app.UseStaticFiles();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("Home/Error");
