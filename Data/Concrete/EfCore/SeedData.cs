@@ -48,6 +48,7 @@ namespace BlogApp.Data.Concrete.EfCore
                             Content = "Asp.Net Core Dersleri",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-10),
+                            Image = "1.jpg",
                             Tags = context.Tags.Take(3).ToList(),
                             UserId = 1
                         },
@@ -57,6 +58,7 @@ namespace BlogApp.Data.Concrete.EfCore
                             Content = "PHP  Dersleri",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-20),
+                            Image="2.jpg",
                             Tags = context.Tags.Take(3).ToList(),
                             UserId = 2
                         },
@@ -66,6 +68,7 @@ namespace BlogApp.Data.Concrete.EfCore
                             Content = "Django Dersleri",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-5),
+                            Image = "3.jpg",
                             Tags = context.Tags.Take(3).ToList(),
                             UserId = 3
                         }
