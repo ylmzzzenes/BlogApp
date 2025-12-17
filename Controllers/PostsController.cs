@@ -8,19 +8,18 @@ namespace BlogApp.Controllers
     public class PostsController : Controller
     {
         private IPostRepository _postrepository;
-        private ITagRepository _tagrepository;
-        public PostsController(IPostRepository postRepository,ITagRepository tagRepository)
+       
+        public PostsController(IPostRepository postRepository)
         {
             _postrepository = postRepository;
-            _tagrepository = tagRepository;
+            
         }
         public IActionResult Index()
         {
             return View(
                 new PostsViewModel
                 {
-                    Posts = _postrepository.Posts.ToList(),
-                    Tags = _tagrepository.Tags.ToList()
+                    Posts = _postrepository.Posts.ToList()
                 }
                 );
         }
