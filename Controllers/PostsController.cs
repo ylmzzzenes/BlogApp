@@ -33,6 +33,8 @@ namespace BlogApp.Controllers
                 _postrepository
                 .Posts
                 .Include( x => x.Tags)
+                .Include(x => x.Comments)
+                .ThenInclude( x => x.User)
                 .FirstOrDefaultAsync(p => p.Url ==  url));
         }
 

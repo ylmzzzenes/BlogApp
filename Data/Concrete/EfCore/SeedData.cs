@@ -30,11 +30,11 @@ namespace BlogApp.Data.Concrete.EfCore
                 if (!context.Users.Any())
                 {
                     context.Users.AddRange(
-                        new User { UserName="EnesYılmaz" },
-                        new User { UserName= "SultanYılmaz" },
-                        new User { UserName= "YasinYılmaz" },
-                        new User { UserName= "EsraYılmaz" },
-                        new User { UserName= "YusufYılmaz" }
+                        new User { UserName="EnesYılmaz",Image="p2.jpg"},
+                        new User { UserName= "SultanYılmaz", Image = "p5.jpg" },
+                        new User { UserName= "YasinYılmaz", Image = "p3.jpg" },
+                        new User { UserName= "EsraYılmaz", Image = "p1.jpg" },
+                        new User { UserName= "YusufYılmaz", Image = "p4.jpg" }
                         );
                     context.SaveChanges();
                 }
@@ -51,7 +51,12 @@ namespace BlogApp.Data.Concrete.EfCore
                             PublishedOn = DateTime.Now.AddDays(-10),
                             Image = "1.jpg",
                             Tags = context.Tags.Take(3).ToList(),
-                            UserId = 1
+                            UserId = 1,
+                            Comments = new List<Comment>
+                            {
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=1},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=2}
+                            }
                         },
                         new Post
                         {
@@ -62,7 +67,12 @@ namespace BlogApp.Data.Concrete.EfCore
                             PublishedOn = DateTime.Now.AddDays(-20),
                             Image="2.jpg",
                             Tags = context.Tags.Take(3).ToList(),
-                            UserId = 2
+                            UserId = 2,
+                            Comments = new List<Comment>
+                            {
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=2},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=3}
+                            }
                         },
                         new Post
                         {
@@ -73,7 +83,12 @@ namespace BlogApp.Data.Concrete.EfCore
                             PublishedOn = DateTime.Now.AddDays(-13),
                             Image = "3.jpg",
                             Tags = context.Tags.Take(3).ToList(),
-                            UserId = 3
+                            UserId = 3,
+                            Comments = new List<Comment>
+                            {
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=4},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=5}
+                            }
                         },
                         new Post
                         {
@@ -84,7 +99,12 @@ namespace BlogApp.Data.Concrete.EfCore
                             PublishedOn = DateTime.Now.AddDays(-12),
                             Image = "3.jpg",
                             Tags = context.Tags.Take(3).ToList(),
-                            UserId = 3
+                            UserId = 4,
+                            Comments = new List<Comment>
+                            {
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=1},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=2}
+                            }
                         },
                         new Post
                         {
@@ -95,7 +115,12 @@ namespace BlogApp.Data.Concrete.EfCore
                             PublishedOn = DateTime.Now.AddDays(-52),
                             Image = "3.jpg",
                             Tags = context.Tags.Take(3).ToList(),
-                            UserId = 3
+                            UserId = 5,
+                            Comments = new List<Comment>
+                            {
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=1},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=2}
+                            }
                         }
                         
                         
