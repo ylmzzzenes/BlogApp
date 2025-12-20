@@ -18,11 +18,11 @@ namespace BlogApp.Data.Concrete.EfCore
                 if (!context.Tags.Any())
                 {
                     context.Tags.AddRange(
-                        new Tag { Text = "web programlama" },
-                        new Tag { Text = "backend" },
-                        new Tag { Text = "frontend" },
-                        new Tag { Text = "fullstack" },
-                        new Tag { Text = "php" }
+                        new Tag { Text = "web programlama", Url="Web Programlama"},
+                        new Tag { Text = "backend", Url ="backend"},
+                        new Tag { Text = "frontend", Url = "frontend" },
+                        new Tag { Text = "fullstack", Url = "fullstack" },
+                        new Tag { Text = "php", Url = "php" }
                         );
                     context.SaveChanges();
                 }
@@ -46,6 +46,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "Asp.Net Core ",
                             Content = "Asp.Net Core Dersleri",
+                            Url="aspnet-core",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-10),
                             Image = "1.jpg",
@@ -56,6 +57,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "PHP ",
                             Content = "PHP  Dersleri",
+                            Url = "PHP",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-20),
                             Image="2.jpg",
@@ -66,13 +68,39 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "Django",
                             Content = "Django Dersleri",
+                            Url = "Django",
                             IsActive = true,
-                            PublishedOn = DateTime.Now.AddDays(-5),
+                            PublishedOn = DateTime.Now.AddDays(-13),
+                            Image = "3.jpg",
+                            Tags = context.Tags.Take(3).ToList(),
+                            UserId = 3
+                        },
+                        new Post
+                        {
+                            Title = "Angular",
+                            Content = "Angular Dersleri",
+                            Url = "Angular",
+                            IsActive = true,
+                            PublishedOn = DateTime.Now.AddDays(-12),
+                            Image = "3.jpg",
+                            Tags = context.Tags.Take(3).ToList(),
+                            UserId = 3
+                        },
+                        new Post
+                        {
+                            Title = "Web Tasarım",
+                            Content = "Web Tasarım Dersleri",
+                            Url = "Web Tasarım",
+                            IsActive = true,
+                            PublishedOn = DateTime.Now.AddDays(-52),
                             Image = "3.jpg",
                             Tags = context.Tags.Take(3).ToList(),
                             UserId = 3
                         }
+                        
+                        
                         );
+                        
                     context.SaveChanges();
                 }
             }
