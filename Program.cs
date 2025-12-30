@@ -22,13 +22,11 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("Home/Error");
 }
 
-app.MapControllerRoute(
-    name:"default",
-    pattern:"{controller=Home}/{action=Index}/{id?}");
+
 
 app.MapControllerRoute(
     name:"post_details",
-    pattern:"posts/{url}",
+    pattern:"posts/details/{url}",
     defaults : new { controller = "Posts", action = "Details" }
     );
 app.MapControllerRoute(
@@ -36,5 +34,8 @@ app.MapControllerRoute(
     pattern: "posts/tags/{tag}",
     defaults: new { controller = "Posts", action = "Index" }
     );
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
