@@ -54,8 +54,8 @@ namespace BlogApp.Data.Concrete.EfCore
                             UserId = 1,
                             Comments = new List<Comment>
                             {
-                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=1},
-                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=2}
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=1},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=2}
                             }
                         },
                         new Post
@@ -70,8 +70,8 @@ namespace BlogApp.Data.Concrete.EfCore
                             UserId = 2,
                             Comments = new List<Comment>
                             {
-                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=2},
-                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=3}
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=2},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=3}
                             }
                         },
                         new Post
@@ -86,8 +86,8 @@ namespace BlogApp.Data.Concrete.EfCore
                             UserId = 3,
                             Comments = new List<Comment>
                             {
-                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=4},
-                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=5}
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=4},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=5}
                             }
                         },
                         new Post
@@ -102,8 +102,8 @@ namespace BlogApp.Data.Concrete.EfCore
                             UserId = 4,
                             Comments = new List<Comment>
                             {
-                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=1},
-                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=2}
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=1},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=2}
                             }
                         },
                         new Post
@@ -118,8 +118,8 @@ namespace BlogApp.Data.Concrete.EfCore
                             UserId = 5,
                             Comments = new List<Comment>
                             {
-                                new Comment{ Text ="İyi bir kurs ", PublishedOn = new DateTime(), UserId=1},
-                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = new DateTime(), UserId=2}
+                                new Comment{ Text ="İyi bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=1},
+                                new Comment{ Text ="Çok faydalandığım bir kurs ", PublishedOn = DateTime.Now.AddDays(-20), UserId=2}
                             }
                         }
                         
