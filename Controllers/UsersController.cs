@@ -1,10 +1,12 @@
 ﻿using BlogApp.Data.Abstract;
 using BlogApp.Data.Concrete.EfCore;
+using BlogApp.Entity;
 using BlogApp.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace BlogApp.Controllers
@@ -41,6 +43,24 @@ namespace BlogApp.Controllers
         {
             if(ModelState.IsValid)
             {
+                var user = await _userRepository.Users.FirstOrDefaultAsync(x => x.UserName == model.UserName || x.Email == model.Email);
+                if(user == null)
+                {
+                    _userRepository.CreateUser(new User
+                    {
+                        UserName = model.UserName,
+                        Name = model.Name,
+                        Email = model.Email,
+                        Password = model.Password,
+                        Image = "p2.jpg"
+
+                    });
+                    return RedirectToAction("Login"); 
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Username ya da Email Kullanımda.");
+                }
                 return RedirectToAction("Login");
             }
             return View(model);
