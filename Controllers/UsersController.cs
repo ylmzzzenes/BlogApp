@@ -30,6 +30,21 @@ namespace BlogApp.Controllers
             return RedirectToAction("Login","Users");
         }
 
+        
+
+        public IActionResult Register()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Register(RegisterViewModel model)
+        {
+            if(ModelState.IsValid)
+            {
+                return RedirectToAction("Login");
+            }
+            return View(model);
+        }
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
