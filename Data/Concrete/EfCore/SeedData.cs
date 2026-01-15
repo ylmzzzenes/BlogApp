@@ -43,6 +43,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "Asp.Net Core ",
                             Content = "Asp.Net Core Dersleri",
+                            Description = "Asp.Net Core Dersleri",
                             Url="aspnet-core",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-10),
@@ -59,6 +60,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "PHP ",
                             Content = "PHP  Dersleri",
+                            Description = "PHP  Dersleri",
                             Url = "PHP",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-20),
@@ -75,6 +77,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "Django",
                             Content = "Django Dersleri",
+                            Description = "Django Dersleri",
                             Url = "Django",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-13),
@@ -91,6 +94,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "Angular",
                             Content = "Angular Dersleri",
+                            Description = "Angular Dersleri",
                             Url = "Angular",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-12),
@@ -107,6 +111,7 @@ namespace BlogApp.Data.Concrete.EfCore
                         {
                             Title = "Web Tasarım",
                             Content = "Web Tasarım Dersleri",
+                            Description = "Web Tasarım Dersleri",
                             Url = "Web Tasarım",
                             IsActive = true,
                             PublishedOn = DateTime.Now.AddDays(-52),

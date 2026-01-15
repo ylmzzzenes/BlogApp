@@ -55,7 +55,7 @@ namespace BlogApp.Controllers
                         Image = "p2.jpg"
 
                     });
-                    return RedirectToAction("Login"); 
+                    return RedirectToAction("Login");  
                 }
                 else
                 {
