@@ -1,5 +1,4 @@
 ﻿using BlogApp.Data.Abstract;
-using BlogApp.Data.Concrete.EfCore;
 using BlogApp.Entity;
 using BlogApp.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -22,7 +21,7 @@ namespace BlogApp.Controllers
         public async Task<IActionResult> Index(string tag)
         {
            
-            var posts = _postrepository.Posts;
+            var posts = _postrepository.Posts.Where(i =>i.IsActive);
 
             if (!string.IsNullOrEmpty(tag))
             {
@@ -107,6 +106,52 @@ namespace BlogApp.Controllers
             }
             return View(await posts.ToListAsync());
         }
+        public IActionResult Edit(int? id)
+        {
+            if(id == null)
+            {
+                return NotFound();
+            }
+            var post = _postrepository.Posts.FirstOrDefault(x => x.PostId == id);
+            if(post == null)
+            { 
+                return NotFound();
+            }
+            return View(new PostCreateViewModel
+            {
+                PostId = post.PostId,
+                Title = post.Title,
+                Description = post.Description,
+                Url = post.Url,
+                Content = post.Content,
+                IsActive = post.IsActive
+            });
+        }
 
+        [Authorize]
+        [HttpPost]
+        public IActionResult Edit(PostCreateViewModel model)
+        {
+            if (ModelState.IsValid)
+            {
+                var entityUpdate = new Post
+                {
+                    PostId = model.PostId,
+                    Title = model.Title,
+                    Description = model.Description,
+                    Url = model.Url,
+                    Content = model.Content,
+                    IsActive = model.IsActive
+                };
+                if (User.FindFirstValue(ClaimTypes.Role) == "Admin")
+                {
+                    entityUpdate.IsActive = model.IsActive;
+                }
+
+                _postrepository.EditPost(entityUpdate);
+                return RedirectToAction("List");
+            }
+            return View(model);
+        }
     }
 }
