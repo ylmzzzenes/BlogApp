@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using BlogApp.Entity;
+using System.ComponentModel.DataAnnotations;
 
 namespace BlogApp.Models
 {
@@ -20,6 +21,7 @@ namespace BlogApp.Models
         [Required]
         [Display(Name = "Url ")]
         public string? Url { get; set; }
-        public bool IsActive { get; set; }   
+        public bool IsActive { get; set; }
+        public List<Tag> Tags { get; set; } = new(); 
     }
 }

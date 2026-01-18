@@ -12,10 +12,12 @@ namespace BlogApp.Controllers
     {
         private IPostRepository _postrepository;
         private ICommentRepository _commentRepository;
-        public PostsController(IPostRepository postRepository, ICommentRepository commentRepository)
+        private ITagRepository _tagRepository;
+        public PostsController(IPostRepository postRepository, ICommentRepository commentRepository,ITagRepository tagRepository)
         {
             _postrepository = postRepository;
             _commentRepository = commentRepository;
+            _tagRepository = tagRepository;
             
         }
         public async Task<IActionResult> Index(string tag)
@@ -113,11 +115,16 @@ namespace BlogApp.Controllers
             {
                 return NotFound();
             }
-            var post = _postrepository.Posts.FirstOrDefault(x => x.PostId == id);
+            var post = 
+                _postrepository
+                .Posts
+                .Include(x => x.Tags)
+                .FirstOrDefault(x => x.PostId == id);
             if(post == null)
             { 
                 return NotFound();
             }
+            ViewBag.Tags = _tagRepository.Tags.ToList();
             return View(new PostCreateViewModel
             {
                 PostId = post.PostId,
@@ -125,7 +132,8 @@ namespace BlogApp.Controllers
                 Description = post.Description,
                 Url = post.Url,
                 Content = post.Content,
-                IsActive = post.IsActive
+                IsActive = post.IsActive,
+                Tags = post.Tags
             });
         }
 
