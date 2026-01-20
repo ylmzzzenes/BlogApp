@@ -139,7 +139,7 @@ namespace BlogApp.Controllers
 
         [Authorize]
         [HttpPost]
-        public IActionResult Edit(PostCreateViewModel model)
+        public IActionResult Edit(PostCreateViewModel model, int[] tagIds)
         {
             if (ModelState.IsValid)
             {
@@ -157,9 +157,10 @@ namespace BlogApp.Controllers
                     entityUpdate.IsActive = model.IsActive;
                 }
 
-                _postrepository.EditPost(entityUpdate);
+                _postrepository.EditPost(entityUpdate, tagIds);
                 return RedirectToAction("List");
             }
+            ViewBag.Tags = _tagRepository.Tags.ToList();
             return View(model);
         }
     }
