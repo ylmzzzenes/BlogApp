@@ -7,15 +7,15 @@ namespace BlogApp.ViewComponents
 {
     public class TagsMenu : ViewComponent
     {
-        private ITagRepository _tagrepository;
+        private ITagRepository _tagRepository;
         public TagsMenu(ITagRepository tagRepository)
         {
-            _tagrepository = tagRepository;
+            _tagRepository = tagRepository;
         }
         public async Task<IViewComponentResult> InvokeAsync()
         {
             return View(await
-                        _tagrepository
+                        _tagRepository
                         .Tags
                         .ToListAsync());
         }
