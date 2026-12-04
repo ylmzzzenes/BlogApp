@@ -143,7 +143,7 @@ namespace BlogApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                var entityUpdate = new Post
+                var updatedPost = new Post
                 {
                     PostId = model.PostId,
                     Title = model.Title,
@@ -154,10 +154,10 @@ namespace BlogApp.Controllers
                 };
                 if (User.FindFirstValue(ClaimTypes.Role) == "Admin")
                 {
-                    entityUpdate.IsActive = model.IsActive;
+                    updatedPost.IsActive = model.IsActive;
                 }
 
-                _postRepository.EditPost(entityUpdate, tagIds);
+                _postRepository.EditPost(updatedPost, tagIds);
                 return RedirectToAction("List");
             }
             ViewBag.Tags = _tagRepository.Tags.ToList();
