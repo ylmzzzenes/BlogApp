@@ -6,16 +6,16 @@ namespace BlogApp.ViewComponents
 {
     public class NewPosts : ViewComponent 
     {
-        private IPostRepository _postrepository;
+        private IPostRepository _postRepository;
         public NewPosts(IPostRepository postRepository)
         {
-            _postrepository = postRepository;
+            _postRepository = postRepository;
         }
         
         public async  Task<IViewComponentResult> InvokeAsync()
         {
             return View(await
-                        _postrepository
+                        _postRepository
                         .Posts
                         .OrderByDescending(p => p.PublishedOn)
                         .Take(5)

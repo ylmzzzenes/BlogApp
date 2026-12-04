@@ -10,12 +10,12 @@ namespace BlogApp.Controllers
 {
     public class PostsController : Controller
     {
-        private IPostRepository _postrepository;
+        private IPostRepository _postRepository;
         private ICommentRepository _commentRepository;
         private ITagRepository _tagRepository;
         public PostsController(IPostRepository postRepository, ICommentRepository commentRepository,ITagRepository tagRepository)
         {
-            _postrepository = postRepository;
+            _postRepository = postRepository;
             _commentRepository = commentRepository;
             _tagRepository = tagRepository;
             
@@ -23,7 +23,7 @@ namespace BlogApp.Controllers
         public async Task<IActionResult> Index(string tag)
         {
            
-            var posts = _postrepository.Posts.Where(i =>i.IsActive);
+            var posts = _postRepository.Posts.Where(i =>i.IsActive);
 
             if (!string.IsNullOrEmpty(tag))
             {
@@ -36,7 +36,7 @@ namespace BlogApp.Controllers
         public async Task<IActionResult> Details(string url)
         {
             return View(await 
-                _postrepository
+                _postRepository
                 .Posts
                 .Include(x => x.User)
                 .Include( x => x.Tags)
@@ -78,7 +78,7 @@ namespace BlogApp.Controllers
             if (ModelState.IsValid)
             {
                 var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                _postrepository.CreatePost(
+                _postRepository.CreatePost(
                     new Post
                     {
                         Title = model.Title,
@@ -101,7 +101,7 @@ namespace BlogApp.Controllers
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "");
             var role = User.FindFirstValue(ClaimTypes.Role);
 
-            var posts = _postrepository.Posts;
+            var posts = _postRepository.Posts;
 
             if (string.IsNullOrEmpty(role))
             {
@@ -116,7 +116,7 @@ namespace BlogApp.Controllers
                 return NotFound();
             }
             var post = 
-                _postrepository
+                _postRepository
                 .Posts
                 .Include(x => x.Tags)
                 .FirstOrDefault(x => x.PostId == id);
@@ -157,7 +157,7 @@ namespace BlogApp.Controllers
                     entityUpdate.IsActive = model.IsActive;
                 }
 
-                _postrepository.EditPost(entityUpdate, tagIds);
+                _postRepository.EditPost(entityUpdate, tagIds);
                 return RedirectToAction("List");
             }
             ViewBag.Tags = _tagRepository.Tags.ToList();
