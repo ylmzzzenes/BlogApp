@@ -45,15 +45,15 @@ namespace BlogApp.Controllers
                 .FirstOrDefaultAsync(p => p.Url ==  url));
         }
         [HttpPost]
-        public JsonResult AddComment(int PostId, string Text)
+        public JsonResult AddComment(int postId, string text)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var username = User.FindFirstValue(ClaimTypes.Name);
             var avatar = User.FindFirstValue(ClaimTypes.UserData);
             var entity = new Comment
             {
-                Text = Text,
-                PostId = PostId,
+                Text = text,
+                PostId = postId,
                 PublishedOn = DateTime.Now,
                 UserId = int.Parse(userId ?? "")
             };
@@ -62,7 +62,7 @@ namespace BlogApp.Controllers
             return Json(new
             {
                 username,
-                Text,
+                text,
                 entity.PublishedOn,
                 avatar
             });
