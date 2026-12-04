@@ -1,0 +1,120 @@
+# BlogApp: naming conventions from CLAUDE.md, enforced with IDE1006.
+root = true
+
+[*]
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+
+[*.cshtml]
+indent_style = tab
+
+[*.{csproj,props,targets,json,xml,config}]
+indent_size = 2
+
+[*.cs]
+# Build-time enforcement: the per-rule severity alone is IDE-only.
+dotnet_diagnostic.IDE1006.severity = warning
+
+# ---------- Symbol groups ----------
+dotnet_naming_symbols.namespaces.applicable_kinds = namespace
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_symbols.interfaces.applicable_accessibilities = *
+
+dotnet_naming_symbols.types.applicable_kinds = class, struct, enum, delegate
+dotnet_naming_symbols.types.applicable_accessibilities = *
+
+dotnet_naming_symbols.members.applicable_kinds = method, property, event, local_function
+dotnet_naming_symbols.members.applicable_accessibilities = *
+
+dotnet_naming_symbols.async_methods.applicable_kinds = method, local_function
+dotnet_naming_symbols.async_methods.applicable_accessibilities = *
+dotnet_naming_symbols.async_methods.required_modifiers = async
+
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.applicable_accessibilities = *
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_symbols.private_constants.applicable_kinds = field
+dotnet_naming_symbols.private_constants.applicable_accessibilities = private
+dotnet_naming_symbols.private_constants.required_modifiers = const
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_symbols.non_private_fields.applicable_kinds = field
+dotnet_naming_symbols.non_private_fields.applicable_accessibilities = public, internal, protected, protected_internal, private_protected
+
+dotnet_naming_symbols.parameters_and_locals.applicable_kinds = parameter, local
+dotnet_naming_symbols.parameters_and_locals.applicable_accessibilities = *
+
+# ---------- Styles ----------
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+dotnet_naming_style.camel_case.capitalization = camel_case
+
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+
+dotnet_naming_style.interface_prefix.capitalization = pascal_case
+dotnet_naming_style.interface_prefix.required_prefix = I
+
+dotnet_naming_style.async_suffix.capitalization = pascal_case
+dotnet_naming_style.async_suffix.required_suffix = Async
+
+# ---------- Rules ----------
+# Roslyn orders rules by specificity (accessibility, then modifiers, then kinds),
+# not by position in this file. They are listed most specific first for readers.
+dotnet_naming_rule.private_constants_pascal_case.symbols = private_constants
+dotnet_naming_rule.private_constants_pascal_case.style = pascal_case
+dotnet_naming_rule.private_constants_pascal_case.severity = warning
+
+dotnet_naming_rule.private_fields_underscore_camel_case.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore_camel_case.style = underscore_camel_case
+dotnet_naming_rule.private_fields_underscore_camel_case.severity = warning
+
+dotnet_naming_rule.non_private_fields_pascal_case.symbols = non_private_fields
+dotnet_naming_rule.non_private_fields_pascal_case.style = pascal_case
+dotnet_naming_rule.non_private_fields_pascal_case.severity = warning
+
+dotnet_naming_rule.constants_pascal_case.symbols = constants
+dotnet_naming_rule.constants_pascal_case.style = pascal_case
+dotnet_naming_rule.constants_pascal_case.severity = warning
+
+dotnet_naming_rule.async_methods_async_suffix.symbols = async_methods
+dotnet_naming_rule.async_methods_async_suffix.style = async_suffix
+dotnet_naming_rule.async_methods_async_suffix.severity = warning
+
+dotnet_naming_rule.interfaces_i_prefix.symbols = interfaces
+dotnet_naming_rule.interfaces_i_prefix.style = interface_prefix
+dotnet_naming_rule.interfaces_i_prefix.severity = warning
+
+dotnet_naming_rule.types_pascal_case.symbols = types
+dotnet_naming_rule.types_pascal_case.style = pascal_case
+dotnet_naming_rule.types_pascal_case.severity = warning
+
+dotnet_naming_rule.members_pascal_case.symbols = members
+dotnet_naming_rule.members_pascal_case.style = pascal_case
+dotnet_naming_rule.members_pascal_case.severity = warning
+
+dotnet_naming_rule.namespaces_pascal_case.symbols = namespaces
+dotnet_naming_rule.namespaces_pascal_case.style = pascal_case
+dotnet_naming_rule.namespaces_pascal_case.severity = warning
+
+dotnet_naming_rule.parameters_and_locals_camel_case.symbols = parameters_and_locals
+dotnet_naming_rule.parameters_and_locals_camel_case.style = camel_case
+dotnet_naming_rule.parameters_and_locals_camel_case.severity = warning
+
+# ---------- Controller action exception ----------
+# MVC strips "Async" from action names, so async methods in controllers are only
+# required to be PascalCase (same rule, suffix-less style). Applies to every async
+# method in these files, including private helpers.
+[Controllers/**.cs]
+dotnet_naming_rule.async_methods_async_suffix.style = pascal_case
+
+# ---------- EF Core migrations ----------
+# Scaffolded by dotnet-ef. *.Designer.cs and the snapshot are already skipped
+# (they carry <auto-generated />), but the migration classes themselves are not.
+[Migrations/**.cs]
+dotnet_diagnostic.IDE1006.severity = none
