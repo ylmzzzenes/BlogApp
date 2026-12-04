@@ -5,7 +5,7 @@
 			<h1 class="h4 mb-4">@Model.Title</h1>
 			<div class="tags">
 				@foreach(var tag in Model.Tags){
-					<a href="/posts/tag/@tag.Url" class="badge bg-@tag.Color bg-opacity-10 text-@tag.Color mb-2 fw-bold">@tag.Text</a>
+					<a href="/posts/tag/@tag.Url" class="badge bg-@(tag.Color?.ToCssClassName()) bg-opacity-10 text-@(tag.Color?.ToCssClassName()) mb-2 fw-bold">@tag.Text</a>
 				}
 			</div>
 				<img src="~/img/@Model.Image" class="img-fluid rounded" alt="">

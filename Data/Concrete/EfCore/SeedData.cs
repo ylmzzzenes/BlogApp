@@ -18,11 +18,11 @@ namespace BlogApp.Data.Concrete.EfCore
                 if (!context.Tags.Any())
                 {
                     context.Tags.AddRange(
-                        new Tag { Text = "web programlama", Url="Web Programlama", Color= TagColors.warning},
-                        new Tag { Text = "backend", Url ="backend", Color = TagColors.danger },
-                        new Tag { Text = "frontend", Url = "frontend", Color = TagColors.success },
-                        new Tag { Text = "fullstack", Url = "fullstack", Color = TagColors.secondary },
-                        new Tag { Text = "php", Url = "php", Color = TagColors.primary }
+                        new Tag { Text = "web programlama", Url="Web Programlama", Color= TagColor.Warning},
+                        new Tag { Text = "backend", Url ="backend", Color = TagColor.Danger },
+                        new Tag { Text = "frontend", Url = "frontend", Color = TagColor.Success },
+                        new Tag { Text = "fullstack", Url = "fullstack", Color = TagColor.Secondary },
+                        new Tag { Text = "php", Url = "php", Color = TagColor.Primary }
                         );
                     context.SaveChanges();
                 }
