@@ -26,7 +26,7 @@ var app = builder.Build();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-SeedData.TestVerileriniDoldur(app);
+SeedData.SeedTestData(app);
 
 app.UseStaticFiles();
 

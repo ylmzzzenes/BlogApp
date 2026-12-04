@@ -5,7 +5,7 @@ namespace BlogApp.Data.Concrete.EfCore
 {
     public class SeedData
     {
-        public static void TestVerileriniDoldur(IApplicationBuilder app)
+        public static void SeedTestData(IApplicationBuilder app)
         {
             var context = app.ApplicationServices.CreateScope().ServiceProvider.GetService<BlogContext>();
 
