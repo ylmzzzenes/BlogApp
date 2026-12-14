@@ -57,6 +57,10 @@ namespace BlogApp.Tests.Controllers
 
         private static Tag CreateTag(int tagId, string url) => new() { TagId = tagId, Text = url, Url = url };
 
+        // CreateValidModel edits post 5, and Edit (POST) loads the stored post before saving.
+        private void SetupExistingPost(bool isActive = false) =>
+            SetupPosts(new Post { PostId = 5, Title = "Old title", Url = "old-url", IsActive = isActive });
+
         private static PostCreateViewModel CreateValidModel(bool isActive = false) => new()
         {
             PostId = 5,
@@ -308,6 +312,7 @@ namespace BlogApp.Tests.Controllers
             SetUser(
                 new Claim(ClaimTypes.NameIdentifier, "1"),
                 new Claim(ClaimTypes.Role, "Admin"));
+            SetupExistingPost();
             var model = CreateValidModel(isActive: true);
             var tagIds = new[] { 1, 3 };
             Post? editedPost = null;
@@ -345,6 +350,7 @@ namespace BlogApp.Tests.Controllers
         {
             // Arrange
             SetRegularUser(userId: 7);
+            SetupExistingPost();
             var model = CreateValidModel();
 
             // Act
@@ -356,7 +362,7 @@ namespace BlogApp.Tests.Controllers
         }
 
         // Only an admin's form has the IsActive checkbox (Views/Posts/Edit.cshtml), so an admin can publish
-        // and unpublish. A non-admin's IsActive is a known defect (docs/technical-debt.md) and isn't covered.
+        // and unpublish. The stored value is the opposite, so the test shows that the form's value wins.
         [Theory]
         [InlineData(true)]
         [InlineData(false)]
@@ -366,6 +372,7 @@ namespace BlogApp.Tests.Controllers
             SetUser(
                 new Claim(ClaimTypes.NameIdentifier, "1"),
                 new Claim(ClaimTypes.Role, "Admin"));
+            SetupExistingPost(isActive: !isActive);
             var model = CreateValidModel(isActive);
             Post? editedPost = null;
             _postRepositoryMock
@@ -380,13 +387,59 @@ namespace BlogApp.Tests.Controllers
             Assert.Equal(isActive, editedPost.IsActive);
         }
 
+        // A non-admin's form has no IsActive checkbox, so a missing field binds to false, and a crafted
+        // value can't be trusted either: the stored value stays in both directions.
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public void Edit_RegularUser_KeepsStoredIsActive(bool storedIsActive, bool postedIsActive)
+        {
+            // Arrange: storedIsActive and postedIsActive come from InlineData.
+            SetRegularUser(userId: 7);
+            SetupExistingPost(storedIsActive);
+            var model = CreateValidModel(postedIsActive);
+            Post? editedPost = null;
+            _postRepositoryMock
+                .Setup(repository => repository.EditPost(It.IsAny<Post>(), It.IsAny<int[]>()))
+                .Callback<Post, int[]>((post, _) => editedPost = post);
+
+            // Act
+            _controller.Edit(model, new[] { 1 });
+
+            // Assert
+            Assert.NotNull(editedPost);
+            Assert.Equal(storedIsActive, editedPost.IsActive);
+        }
+
+        [Fact]
+        public void Edit_UnknownPostId_ReturnsNotFoundWithoutSaving()
+        {
+            // Arrange
+            SetUser(
+                new Claim(ClaimTypes.NameIdentifier, "1"),
+                new Claim(ClaimTypes.Role, "Admin"));
+            SetupPosts(new Post { PostId = 1, Url = "other-post" });
+            var model = CreateValidModel();
+
+            // Act
+            var result = _controller.Edit(model, new[] { 1 });
+
+            // Assert
+            Assert.IsType<NotFoundResult>(result);
+            _postRepositoryMock.Verify(
+                repository => repository.EditPost(It.IsAny<Post>(), It.IsAny<int[]>()), Times.Never());
+        }
+
         // Attributes
 
-        // Actions that already require sign-in, for any role. Create (POST), AddComment and Edit (GET) still lack
-        // [Authorize] (docs/technical-debt.md); add them here together with that fix.
+        // Every action that creates or changes data, or shows a form for it, requires sign-in, for any role.
+        // Index and Details stay public. Post ownership isn't checked yet (docs/technical-debt.md).
         [Theory]
+        [InlineData(nameof(PostsController.AddComment), new[] { typeof(int), typeof(string) })]
         [InlineData(nameof(PostsController.Create), new Type[0])]
+        [InlineData(nameof(PostsController.Create), new[] { typeof(PostCreateViewModel) })]
         [InlineData(nameof(PostsController.List), new Type[0])]
+        [InlineData(nameof(PostsController.Edit), new[] { typeof(int?) })]
         [InlineData(nameof(PostsController.Edit), new[] { typeof(PostCreateViewModel), typeof(int[]) })]
         public void Action_ProtectedOperation_RequiresSignedInUser(string actionName, Type[] parameterTypes)
         {
