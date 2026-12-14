@@ -1,11 +1,12 @@
 # CLAUDE.md
 
-BlogApp is an ASP.NET Core MVC blog (.NET 8, EF Core 8, SQL Server LocalDB). It is a single project (`BlogApp.csproj`) with no test project and no CI.
+BlogApp is an ASP.NET Core MVC blog (.NET 8, EF Core 8, SQL Server LocalDB). The app is one project (`BlogApp.csproj`) at the repo root, with an xUnit test project in `tests/BlogApp.Tests` (both in `BlogApp.sln`) and no CI. `BlogApp.csproj` excludes `tests\**` from its globs: keep that exclusion (ADR 0002).
 
 ## Commands
 
 ```bash
-dotnet build                      # the only automated check
+dotnet build                      # builds the app and the test project
+dotnet test                       # runs the xUnit tests (tests/BlogApp.Tests)
 dotnet run --launch-profile http  # http://localhost:5237; the entry point is /Posts (/ returns 404)
 dotnet ef migrations add <Name>   # needs the dotnet-ef tool
 dotnet ef database update
@@ -26,7 +27,7 @@ Known defects and the naming-refactor backlog are in `docs/technical-debt.md`. R
 
 ## Standards
 
-Detailed rules load per area from `.claude/rules/` (controllers, data, views, view models).
+Detailed rules load per area from `.claude/rules/` (controllers, data, views, view models, tests).
 
 - Keep the existing MVC + repository architecture. No new layers, patterns or packages without a concrete need.
 - Put security, maintainability, testability and performance ahead of cleverness.
@@ -46,7 +47,11 @@ Detailed rules load per area from `.claude/rules/` (controllers, data, views, vi
   - Aim for 72 characters or fewer.
   - Make one logical change per commit.
   - Scopes: `posts`, `tags`, `comments`, `auth`, `users`, `db`, `seed`, `ui`, `layout`, `docs`.
-- Verify before reporting done: `dotnet build` with no new warnings, plus running the affected pages when behavior or UI changed. State what was verified and what was not. Never fabricate verification results or metrics.
+- Verify before reporting done: `dotnet build` with no new warnings, `dotnet test` passing, plus running the affected pages when behavior or UI changed. State what was verified and what was not. Never fabricate verification results or metrics.
+- Testing:
+  - When you change behavior that can be unit-tested, add or update tests in `tests/BlogApp.Tests` in the same change.
+  - Report a failing test as a failure. Don't change production code just to make a test pass, and don't weaken or skip a test for that reason.
+  - Unit tests must not need LocalDB, the web host or network access.
 - Get explicit approval before: architectural changes, commits, pushes, destructive database operations, and history rewrites.
 - Documentation:
   - Architectural decisions go in `docs/decisions/NNNN-title.md` (context, decision, consequences).
