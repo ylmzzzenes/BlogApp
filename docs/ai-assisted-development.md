@@ -387,6 +387,49 @@ dotnet ef migrations has-pending-model-changes       # "No changes have been mad
 
 ---
 
+## 2026-12-15: ADR 0003, SQLite in-memory for EF Core-backed tests (plan step 2 of 4)
+
+**Change.**
+- ADR 0003 (accepted): database-backed tests use SQLite in-memory through EF Core.
+  - `Microsoft.EntityFrameworkCore.Sqlite` 8.0.0 was added to the test project only, matching the app's EF Core version.
+  - The ADR records the main trade-off: SQLite compares text case-sensitively, while the app's LocalDB collation (`SQL_Latin1_General_CP1_CI_AS`, read with `sqlcmd`) doesn't.
+- New `TestSupport/TestDatabase.cs`: one in-memory database per test, with `Seed` to arrange and `CreateContext()` to act.
+- New `Controllers/PostsControllerDatabaseTests.cs`, 10 cases, using the real EF repositories:
+  - `Index`: no tag, or an empty tag, returns only active posts; a tag (including `web-tasarım`) returns only active posts with that tag; an unknown tag returns nothing.
+  - `Details`: an existing URL returns that post; the author, tags and comment authors are loaded.
+  - `List`: a regular user gets only their own posts, including inactive ones; an admin gets every post.
+- New `Data/Concrete/EfCore/EfPostRepositoryTests.cs`, 5 cases for `EditPost`:
+  - it saves the editable fields;
+  - it keeps the author, image and publish date;
+  - it replaces the tags with exactly the given IDs;
+  - with no tag IDs it removes every tag from the post, but the tags themselves stay;
+  - an unknown ID changes nothing.
+- Updated `.claude/rules/tests.md` (provider, naming, database test rules), `docs/technical-debt.md` (the items that waited for this decision) and the `PostsControllerTests` header.
+- Not covered on purpose: the `Details` 404 and unpublished cases (known defects, step 3), and the `Register` paths (now possible, not yet written).
+- No production code was changed.
+
+**Attribution.**
+- AI contribution: drafted the ADR with the alternatives, wrote the helper and the tests, ran the checks.
+- Human decision: the developer approved ADR 0003 and chose to stack this work on `fix/posts-authorization`.
+
+**Verification (2026-12-15).**
+- `dotnet build --no-incremental`: 0 errors and 0 warnings. A first build had one CS8620 nullability warning in a test tuple; it was fixed.
+- `dotnet test`: 80 of 80 passed on `fix/posts-authorization` (65 existing, 15 new). It was also run on `master`, where 53 of 53 passed.
+- Mutation checks, one at a time, restored with `git checkout`:
+  - `Index` without the `IsActive` filter: 4 tests failed.
+  - `Index` tag filter inverted: 3 failed.
+  - `Details` without `ThenInclude(User)`: 1 failed.
+  - `Details` without `Include(Tags)`: 1 failed.
+  - `List` shows everything to regular users: 1 failed.
+  - `List` filters admins too: 1 failed.
+  - `EditPost` doesn't replace tags: 2 failed.
+  - `EditPost` doesn't save `IsActive`: 1 failed.
+
+  The two `Include` failures confirm that separate contexts for arranging and acting really test the loading.
+- Not verified: no pages were run, because no production code changed.
+
+---
+
 ## Commit status
 
 - **How it was committed:**
