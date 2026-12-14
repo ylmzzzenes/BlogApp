@@ -33,16 +33,27 @@ namespace BlogApp.Controllers
                 new PostsViewModel{Posts = await posts.ToListAsync()});
         }
 
+        // Unknown and unpublished posts aren't public: both return 404, for every user.
         public async Task<IActionResult> Details(string url)
         {
-            return View(await 
+            if (string.IsNullOrEmpty(url))
+            {
+                return NotFound();
+            }
+
+            var post = await
                 _postRepository
                 .Posts
                 .Include(x => x.User)
                 .Include( x => x.Tags)
                 .Include(x => x.Comments)
                 .ThenInclude( x => x.User)
-                .FirstOrDefaultAsync(p => p.Url ==  url));
+                .FirstOrDefaultAsync(p => p.Url == url && p.IsActive);
+            if (post == null)
+            {
+                return NotFound();
+            }
+            return View(post);
         }
         [Authorize]
         [HttpPost]
