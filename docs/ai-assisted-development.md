@@ -304,6 +304,50 @@ dotnet ef migrations has-pending-model-changes       # "No changes have been mad
 
 ---
 
+## 2026-12-14: PostsController test plan, step 1 (tests that need no ADR)
+
+**Change.**
+- Wrote a test plan for every `PostsController` action and implemented its first step. That step needs no production changes and no EF test-provider ADR.
+- `Controllers/PostsControllerTests.cs`:
+  - The JSON test now serializes with `JsonSerializerDefaults.Web`, the casing MVC sends, and asserts `publishedOn`. The old version used PascalCase, which the jQuery caller never sees.
+  - `Edit_UnknownId_ReturnsNotFound` became a theory over `0`, `-1` and `99`.
+  - New: `Edit` (GET) for a post without tags; `Edit` (POST) for an admin who publishes or unpublishes (a theory over `IsActive`).
+  - New: two reflection theories on action attributes. `[Authorize]` (any role, no `[AllowAnonymous]`) on `Create` (GET), `List` and `Edit` (POST); `POST` only on `AddComment`, `Create` (POST) and `Edit` (POST).
+- New `Models/PostCreateViewModelTests.cs`: a valid model has no errors; a missing or blank `Title`, `Description`, `Content` or `Url` gives exactly one error for that field.
+- Logged new findings in `docs/technical-debt.md`:
+  - a non-admin edit unpublishes the post;
+  - the new comment is appended unescaped (self-XSS);
+  - the comment counter loses its label;
+  - `Url` format isn't validated;
+  - `Edit` (GET) queries synchronously;
+  - minor view and script issues.
+- Not covered on purpose:
+  - known defects: the missing `[Authorize]` attributes, a non-admin's `IsActive`, and `AddComment` input validation;
+  - `Index`, `Details` and `List`, which need the EF test-provider ADR.
+
+  Each defect's test is to be added together with its fix.
+- No production code was changed.
+
+**Attribution.**
+- AI contribution: analyzed the controller, views and existing tests, wrote the plan, the tests and the defect list.
+- Human decision: the developer asked for a plan first and then approved implementing it, still without production changes.
+
+**Verification (2026-12-14).**
+- `dotnet build --no-incremental`: 0 errors and 0 warnings.
+- `dotnet test`: 59 of 59 passed (38 existing, 21 new cases).
+- Mutation checks, one at a time, each restored with `git checkout`:
+  - `[Authorize]` removed from `List`: 1 test failed.
+  - `[HttpPost]` removed from `AddComment`: 1 failed.
+  - the admin's `IsActive` forced to `true`: 1 failed.
+  - `Edit` (GET) gives only the post's own tags to `ViewBag.Tags`: 2 failed.
+  - `Edit` (GET) returns 404 only for positive IDs: 2 failed.
+  - `[Required]` removed from `Url`: 2 failed.
+- Not verified:
+  - there's no production mutation for the JSON casing fix, because the casing comes from MVC's defaults, not from the controller;
+  - no pages were run in a browser.
+
+---
+
 ## Commit status
 
 - **How it was committed:**

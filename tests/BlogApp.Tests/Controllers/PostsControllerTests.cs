@@ -3,10 +3,13 @@ using BlogApp.Data.Abstract;
 using BlogApp.Entity;
 using BlogApp.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
+using System.Reflection;
 using System.Security.Claims;
 using System.Text.Json;
 
@@ -103,14 +106,16 @@ namespace BlogApp.Tests.Controllers
             var result = _controller.AddComment(1, "Harika bir yazı!");
 
             // Assert
-            // The anonymous payload is read the way the jQuery caller sees it: as JSON.
-            using var payload = JsonDocument.Parse(JsonSerializer.Serialize(result.Value));
+            // The anonymous payload is read the way the jQuery caller sees it. MVC serializes JSON with the
+            // web defaults (camelCase), and Views/Posts/Details.cshtml reads comment.publishedOn.
+            using var payload = JsonDocument.Parse(
+                JsonSerializer.Serialize(result.Value, new JsonSerializerOptions(JsonSerializerDefaults.Web)));
             var root = payload.RootElement;
             Assert.Equal("registereduser", root.GetProperty("username").GetString());
             Assert.Equal("Harika bir yazı!", root.GetProperty("text").GetString());
             Assert.Equal("p1.jpg", root.GetProperty("avatar").GetString());
             Assert.NotNull(createdComment);
-            Assert.Equal(createdComment.PublishedOn, root.GetProperty("PublishedOn").GetDateTime());
+            Assert.Equal(createdComment.PublishedOn, root.GetProperty("publishedOn").GetDateTime());
         }
 
         // Create (POST)
@@ -196,14 +201,17 @@ namespace BlogApp.Tests.Controllers
             _tagRepositoryMock.VerifyGet(repository => repository.Tags, Times.Never());
         }
 
-        [Fact]
-        public void Edit_UnknownId_ReturnsNotFound()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(99)]
+        public void Edit_UnknownId_ReturnsNotFound(int id)
         {
-            // Arrange
+            // Arrange: id comes from InlineData.
             SetupPosts(new Post { PostId = 1, Url = "existing-post" });
 
             // Act
-            var result = _controller.Edit(99);
+            var result = _controller.Edit(id);
 
             // Assert
             Assert.IsType<NotFoundResult>(result);
@@ -246,6 +254,27 @@ namespace BlogApp.Tests.Controllers
             Assert.Same(post.Tags, model.Tags);
             var allTags = Assert.IsAssignableFrom<IEnumerable<Tag>>(viewResult.ViewData["Tags"]);
             Assert.Equal(new[] { postTag, otherTag }, allTags);
+        }
+
+        // The edit form checks a tag's box when model.Tags contains it, and lists every tag from ViewBag.Tags.
+        [Fact]
+        public void Edit_PostWithoutTags_ReturnsNoSelectedTagsAndAllTagsToChooseFrom()
+        {
+            // Arrange
+            var firstTag = CreateTag(1, "aspnet-core");
+            var secondTag = CreateTag(2, "ef-core");
+            SetupPosts(new Post { PostId = 5, Title = "Title", Url = "post-url" });
+            SetupTags(firstTag, secondTag);
+
+            // Act
+            var result = _controller.Edit(5);
+
+            // Assert
+            var viewResult = Assert.IsType<ViewResult>(result);
+            var model = Assert.IsType<PostCreateViewModel>(viewResult.Model);
+            Assert.Empty(model.Tags);
+            var allTags = Assert.IsAssignableFrom<IEnumerable<Tag>>(viewResult.ViewData["Tags"]);
+            Assert.Equal(new[] { firstTag, secondTag }, allTags);
         }
 
         // Edit (POST)
@@ -324,6 +353,79 @@ namespace BlogApp.Tests.Controllers
             // Assert
             _postRepositoryMock.Verify(
                 repository => repository.EditPost(It.IsAny<Post>(), It.Is<int[]>(ids => ids.Length == 0)), Times.Once());
+        }
+
+        // Only an admin's form has the IsActive checkbox (Views/Posts/Edit.cshtml), so an admin can publish
+        // and unpublish. A non-admin's IsActive is a known defect (docs/technical-debt.md) and isn't covered.
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Edit_AdminUser_SavesIsActiveFromForm(bool isActive)
+        {
+            // Arrange: isActive comes from InlineData.
+            SetUser(
+                new Claim(ClaimTypes.NameIdentifier, "1"),
+                new Claim(ClaimTypes.Role, "Admin"));
+            var model = CreateValidModel(isActive);
+            Post? editedPost = null;
+            _postRepositoryMock
+                .Setup(repository => repository.EditPost(It.IsAny<Post>(), It.IsAny<int[]>()))
+                .Callback<Post, int[]>((post, _) => editedPost = post);
+
+            // Act
+            _controller.Edit(model, new[] { 1 });
+
+            // Assert
+            Assert.NotNull(editedPost);
+            Assert.Equal(isActive, editedPost.IsActive);
+        }
+
+        // Attributes
+
+        // Actions that already require sign-in, for any role. Create (POST), AddComment and Edit (GET) still lack
+        // [Authorize] (docs/technical-debt.md); add them here together with that fix.
+        [Theory]
+        [InlineData(nameof(PostsController.Create), new Type[0])]
+        [InlineData(nameof(PostsController.List), new Type[0])]
+        [InlineData(nameof(PostsController.Edit), new[] { typeof(PostCreateViewModel), typeof(int[]) })]
+        public void Action_ProtectedOperation_RequiresSignedInUser(string actionName, Type[] parameterTypes)
+        {
+            // Arrange: actionName and parameterTypes come from InlineData.
+            var action = GetAction(actionName, parameterTypes);
+
+            // Act
+            var authorizeAttributes = action.GetCustomAttributes<AuthorizeAttribute>();
+
+            // Assert
+            var authorizeAttribute = Assert.Single(authorizeAttributes);
+            Assert.Null(authorizeAttribute.Roles);
+            Assert.Null(authorizeAttribute.Policy);
+            Assert.False(action.IsDefined(typeof(AllowAnonymousAttribute)));
+        }
+
+        [Theory]
+        [InlineData(nameof(PostsController.AddComment), new[] { typeof(int), typeof(string) })]
+        [InlineData(nameof(PostsController.Create), new[] { typeof(PostCreateViewModel) })]
+        [InlineData(nameof(PostsController.Edit), new[] { typeof(PostCreateViewModel), typeof(int[]) })]
+        public void Action_ChangesData_AcceptsOnlyPost(string actionName, Type[] parameterTypes)
+        {
+            // Arrange: actionName and parameterTypes come from InlineData.
+            var action = GetAction(actionName, parameterTypes);
+
+            // Act
+            var httpMethods = action.GetCustomAttributes<HttpMethodAttribute>()
+                .SelectMany(attribute => attribute.HttpMethods);
+
+            // Assert
+            Assert.Equal(new[] { "POST" }, httpMethods);
+        }
+
+        // The actions are overloaded, so they are found by name and parameter types.
+        private static MethodInfo GetAction(string actionName, Type[] parameterTypes)
+        {
+            var action = typeof(PostsController).GetMethod(actionName, parameterTypes);
+            Assert.NotNull(action);
+            return action;
         }
     }
 }

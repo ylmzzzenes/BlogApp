@@ -13,6 +13,7 @@ Known defects and planned refactors in the current code. Fix an item only when i
 | `Edit` GET has no `[Authorize]`, and neither Edit action checks post ownership | `PostsController.Edit` | Any user can edit any post |
 | `IsActive` is copied from the form for every user | `PostsController.Edit` (POST) | Non-admins can publish their own posts |
 | `Post.Content` is rendered with `Html.Raw` and never sanitized | `Views/Posts/Details.cshtml` | Stored XSS |
+| The AJAX `success` handler appends the new comment's `text`, `username` and `avatar` with a template literal, unescaped | `Views/Posts/Details.cshtml` | Self-XSS: a comment's HTML runs in the poster's browser (Razor encodes it after a reload) |
 | Seed data contains real-looking emails and shared plaintext passwords | `SeedData.cs` | Unsafe outside local development |
 
 ## Behavior defects
@@ -28,6 +29,14 @@ Known defects and planned refactors in the current code. Fix an item only when i
 - `Edit` (POST) has a dead `Admin` branch: `IsActive` is already copied from the form for every user, and the branch only assigns it again. This is the cause of the "`IsActive` is copied from the form" security item (`PostsController.Edit`).
 - `Edit` (POST) with invalid input shows the form again with every tag unchecked. The view checks tags against `model.Tags`, which the form doesn't post, and the selected `tagIds` are ignored (`PostsController.Edit`, `Views/Posts/Edit.cshtml`).
 - `Edit` (POST) with a post ID that doesn't exist does nothing in `EfPostRepository.EditPost`, but the controller still redirects to `List` as if it worked.
+- `Edit` (POST) by a non-admin unpublishes the post. `Views/Posts/Edit.cshtml` renders the `IsActive` checkbox only for admins, so for anyone else the field binds to `false`, and the controller saves it. This has the same root cause as the "`IsActive` is copied from the form" security item. `PostsControllerTests` covers only the admin path.
+- `Edit` (GET) queries with synchronous `FirstOrDefault`, against the async standard. Like `Login`, its `PostsControllerTests` rely on that: making it async needs the EF test-provider decision first.
+- `Create` and `Edit` don't validate the `Url` format. A URL containing `/` can't match `posts/details/{url}`, so the post's link returns 404 (`PostCreateViewModel.Url`).
+- After a comment is added, the counter shows `4` instead of `4 adet yorum`: the script sets `#commentCount` to `parseInt("3 adet yorum") + 1` (`Views/Posts/Details.cshtml`).
+- Minor:
+  - the edit form posts to the relative `action="Edit"`, which resolves to `/posts/edit/Edit` and works only because the default route ignores the extra segment;
+  - the comment AJAX call sends a `UserName` field that doesn't exist;
+  - `Create` (POST) is `async` but never awaits.
 - `AddComment` doesn't validate its input:
   - empty or null text is saved;
   - a post ID that doesn't exist fails on the foreign key (500);

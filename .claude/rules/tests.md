@@ -11,7 +11,8 @@ paths:
 - Packages: `Microsoft.NET.Test.Sdk`, `xunit`, `xunit.runner.visualstudio` and `Moq` (4.20.72). `Xunit` is a global using in the csproj. There is no assertion or coverage library.
 - `BlogApp.csproj` excludes `tests\**` from its globs. Without that exclusion the app compiles the test files and fails with CS0579 (duplicate attributes). Keep it (ADR 0002).
 - The test project enforces the root `.editorconfig` at build time (`EnforceCodeStyleInBuild`), so IDE1006 naming warnings apply to test code.
-- Existing tests: `tests/BlogApp.Tests/Entity/TagColorExtensionsTests.cs`, `tests/BlogApp.Tests/Controllers/UsersControllerTests.cs` and `tests/BlogApp.Tests/Controllers/PostsControllerTests.cs`.
+- Existing tests: `tests/BlogApp.Tests/Entity/TagColorExtensionsTests.cs`, `tests/BlogApp.Tests/Controllers/UsersControllerTests.cs`, `tests/BlogApp.Tests/Controllers/PostsControllerTests.cs` and `tests/BlogApp.Tests/Models/PostCreateViewModelTests.cs`.
+- Action attributes (`[Authorize]`, `[HttpPost]`) are checked with reflection in the controller tests. Whether sign-in redirects actually work needs an integration test.
 - Controller tests build the controller directly. They set `ControllerContext.HttpContext` to a `DefaultHttpContext` whose `RequestServices` returns a mocked `IAuthenticationService` (that's where `SignInAsync`/`SignOutAsync` resolve it), and they set `TempData` (`View()` reads it) and `Url` (`RedirectToAction()` reads it) explicitly. See `UsersControllerTests`.
 
 ## Standards
