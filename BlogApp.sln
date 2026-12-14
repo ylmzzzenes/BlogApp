@@ -5,6 +5,10 @@ VisualStudioVersion = 17.12.35527.113 d17.12
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlogApp", "BlogApp.csproj", "{4A545ADF-F612-4695-9F70-BA3D5C73FF16}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlogApp.Tests", "tests\BlogApp.Tests\BlogApp.Tests.csproj", "{60601FCB-459F-4660-9595-33E15B3314AF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,8 +19,15 @@ Global
 		{4A545ADF-F612-4695-9F70-BA3D5C73FF16}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4A545ADF-F612-4695-9F70-BA3D5C73FF16}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4A545ADF-F612-4695-9F70-BA3D5C73FF16}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60601FCB-459F-4660-9595-33E15B3314AF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60601FCB-459F-4660-9595-33E15B3314AF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60601FCB-459F-4660-9595-33E15B3314AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60601FCB-459F-4660-9595-33E15B3314AF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{60601FCB-459F-4660-9595-33E15B3314AF} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal
