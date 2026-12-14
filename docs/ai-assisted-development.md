@@ -348,6 +348,45 @@ dotnet ef migrations has-pending-model-changes       # "No changes have been mad
 
 ---
 
+## 2026-12-14: PostsController security fixes (plan step 1 of 4)
+
+**Change.**
+- `PostsController`:
+  - `[Authorize]` added to `Create` (POST), `AddComment` and `Edit` (GET). Every action that creates or changes data, or shows a form for it, now requires sign-in. `Index` and `Details` stay public.
+  - `Edit` (POST) loads the stored post first and returns `NotFound()` when it doesn't exist. Only an admin's form value for `IsActive` is used; anyone else keeps the stored value. The dead `Admin` branch is gone.
+- `PostsControllerTests`:
+  - Three `Edit` (POST) tests now set up the stored post, which is the new precondition. Without it they got `NotFound` (4 failures before the update).
+  - The admin theory now starts from the opposite stored value.
+  - New: a non-admin keeps the stored `IsActive` in both directions; an unknown post ID returns 404 without saving; the `[Authorize]` theory covers the three newly protected actions.
+- `docs/technical-debt.md`: removed the fixed items, narrowed the ownership item, and added two notes:
+  - `Edit` (POST) now loads the post twice (controller and repository);
+  - the comment AJAX call has no `error` handler for an expired session.
+- Not in this step: post ownership checks, which remain in the technical-debt register.
+
+**Attribution.**
+- AI contribution: implemented the fixes, updated and added the tests, ran the checks.
+- Human decision: the developer chose to work through the remaining plan in order, starting with these security fixes.
+
+**Verification (2026-12-14).**
+- `dotnet build --no-incremental`: 0 errors and 0 warnings. `dotnet test`: 65 of 65 passed (59 before, 6 new cases).
+- Mutation checks on `PostsController.cs`, one at a time, restored from a byte-for-byte copy (the fix was uncommitted):
+  - `IsActive` from the form for everyone: 2 tests failed.
+  - Nobody counts as admin: 3 failed.
+  - No 404 for an unknown post: 1 failed.
+  - `[Authorize]` removed from `AddComment`, `Edit` (GET) or `Create` (POST): 1 failed each.
+- Manual checks against the local app (LocalDB):
+  - Anonymous: `/posts` and `/posts/details/PHP` return 200. `GET` `/posts/edit/2`, `/posts/create` and `/posts/list`, and `POST` `/posts/AddComment`, `/posts/create` and `/posts/edit` redirect (302) to `/Users/Login`.
+  - As the seeded non-admin:
+    - The edit form has no `IsActive` field.
+    - Re-saving the published post 4 kept it published.
+    - Re-saving the unpublished post 2 with a crafted `IsActive=true` kept it unpublished.
+    - The form fields were identical before and after both saves.
+    - An edit for post ID 9999 returned 404.
+  - A first manual run was discarded: `dotnet run --no-build` started a binary left over from the last mutation. The app was rebuilt and the tests run again before the checks above.
+- Not verified: the comment form in a real browser. Post 2 ("PHP 2") was already unpublished before this work, probably by an earlier non-admin edit (the old defect).
+
+---
+
 ## Commit status
 
 - **How it was committed:**
