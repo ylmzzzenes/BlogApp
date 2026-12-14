@@ -44,6 +44,7 @@ namespace BlogApp.Controllers
                 .ThenInclude( x => x.User)
                 .FirstOrDefaultAsync(p => p.Url ==  url));
         }
+        [Authorize]
         [HttpPost]
         public JsonResult AddComment(int postId, string text)
         {
@@ -72,6 +73,7 @@ namespace BlogApp.Controllers
         {
             return View();
         }
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> Create(PostCreateViewModel model)
         {
@@ -109,6 +111,7 @@ namespace BlogApp.Controllers
             }
             return View(await posts.ToListAsync());
         }
+        [Authorize]
         public IActionResult Edit(int? id)
         {
             if(id == null)
@@ -143,6 +146,15 @@ namespace BlogApp.Controllers
         {
             if (ModelState.IsValid)
             {
+                var post = _postRepository.Posts.FirstOrDefault(x => x.PostId == model.PostId);
+                if (post == null)
+                {
+                    return NotFound();
+                }
+
+                // Only an admin may publish or unpublish. The form shows the IsActive checkbox only to admins,
+                // and the posted value can't be trusted for anyone else, so they keep the stored value.
+                var isAdmin = User.FindFirstValue(ClaimTypes.Role) == "Admin";
                 var updatedPost = new Post
                 {
                     PostId = model.PostId,
@@ -150,12 +162,8 @@ namespace BlogApp.Controllers
                     Description = model.Description,
                     Url = model.Url,
                     Content = model.Content,
-                    IsActive = model.IsActive
+                    IsActive = isAdmin ? model.IsActive : post.IsActive
                 };
-                if (User.FindFirstValue(ClaimTypes.Role) == "Admin")
-                {
-                    updatedPost.IsActive = model.IsActive;
-                }
 
                 _postRepository.EditPost(updatedPost, tagIds);
                 return RedirectToAction("List");
