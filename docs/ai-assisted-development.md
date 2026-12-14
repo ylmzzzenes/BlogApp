@@ -171,6 +171,139 @@ dotnet ef migrations has-pending-model-changes       # "No changes have been mad
 
 ---
 
+## 2026-12-05: xUnit test project and the first unit tests
+
+**Change.**
+- Added `tests/BlogApp.Tests` (`net8.0`, xUnit v2, three packages) to `BlogApp.sln`. Recorded in ADR 0002.
+- `BlogApp.csproj` now excludes `tests\**` from its globs.
+- Added `Entity/TagColorExtensionsTests.cs`, 11 cases in Arrange–Act–Assert form:
+  - every member maps to its lowercase Bootstrap theme name (a Theory over 6 values);
+  - every defined member has a non-empty lowercase mapping (a guard for future members);
+  - undefined values (-1, 6, `int.MaxValue`) return an empty string and don't throw;
+  - `default(TagColor)` maps to `primary`.
+- Logged a view-level gap in `docs/technical-debt.md`: a null `Tag.Color` renders empty `bg-`/`text-` classes.
+
+**Attribution.**
+- AI contribution: inspected the project, proposed the setup, wrote the test project, the tests and these docs.
+- Human decision: the developer approved the plan, including the empty-string contract for undefined values.
+
+**Verification (2026-12-05).**
+- `dotnet build BlogApp.sln`: 0 errors and 0 warnings (the baseline was 0 warnings).
+- `dotnet test`: 11 of 11 passed.
+- Mutation check: changing the `Info` mapping to `"ınfo"` made exactly one case fail. The original file was restored from git.
+- Exclusion check: with the `tests\**` exclusion removed, `dotnet build BlogApp.csproj` failed with 35 errors (CS0579, duplicate assembly attributes). The exclusion was restored.
+- Not verified: no pages were run in the browser. The app's source files are unchanged; only the project file changed.
+
+---
+
+## 2026-12-07: Moq and the first UsersController unit tests
+
+**Change.**
+- Added `Moq` 4.20.72 to `tests/BlogApp.Tests`.
+- Added `Controllers/UsersControllerTests.cs`, with 6 cases:
+  - `Login` with invalid `ModelState`: returns the view with the same model, never reads `Users`, and doesn't sign in.
+  - `Login` with valid input and no matching user: three email and password combinations, plus an empty repository. Returns the view with the model-level credentials error, reads `Users` once, and doesn't sign in or out.
+  - `Register` with invalid `ModelState`: returns the view, and neither queries nor creates a user.
+- No production code was changed. Findings were added to `docs/technical-debt.md`: a `Register` duplicate error that is lost on redirect, a misleading `Login` error text, synchronous queries, and the `Register` paths that can't be unit-tested.
+- Updated `.claude/rules/tests.md`: Moq is installed, the controller test setup, and the `Async` suffix on async tests.
+
+**Attribution.**
+- AI contribution: inspected `UsersController` and `IUserRepository`, wrote the tests, and recorded the findings.
+- Human decision: the developer chose the scenarios (invalid ModelState, and valid input with no matching user).
+
+**Verification (2026-12-07).**
+- `dotnet build`: 0 errors and 0 warnings. A first draft produced 4 IDE1006 warnings because the async test methods had no `Async` suffix; they were renamed.
+- `dotnet test`: 17 of 17 passed (11 existing, 6 new).
+- Mutation checks, made one at a time on `UsersController.cs` and restored byte for byte (the file holds uncommitted developer edits):
+  - `&&` changed to `||` in the `Login` query: 2 tests failed.
+  - `Login` `ModelState` check removed: 1 failed.
+  - `Register` `ModelState` check removed: 1 failed.
+- Not verified: the `Register` success and duplicate paths (they use `FirstOrDefaultAsync`), the `Login` success path, and the pages in a browser.
+
+---
+
+## 2026-12-10: Successful-login unit test for UsersController
+
+**Change.**
+- Added `Login_ValidCredentials_SignsInWithUserClaimsAndRedirectsToPostsIndexAsync`. The test checks:
+  - the redirect to `Posts/Index`;
+  - exactly one `SignInAsync` call with the cookie scheme;
+  - the identity's authentication type;
+  - the `NameIdentifier`, `Name`, `GivenName` and `UserData` claims, with no `Role` claim for a non-admin user;
+  - `IsPersistent`.
+- Fixed two problems in the test fixture:
+  - The service-provider mock returned the `Mock<IAuthenticationService>` wrapper instead of `.Object`, which would break any sign-in or sign-out.
+  - The fixture now sets `Url` to a mocked `IUrlHelper`, because `RedirectToAction` resolves `IUrlHelperFactory` otherwise.
+- No production code was changed.
+
+**Attribution.**
+- AI contribution: wrote the test and the fixture fixes.
+- Human decision: the developer asked for the scenario and the assertions (redirect, scheme, claims, `SignInAsync` through Moq) and ruled out production changes.
+
+**Verification (2026-12-10).**
+- `dotnet build`: 0 errors and 0 warnings.
+- `dotnet test`: 18 of 18 passed. The first run failed with the missing `IUrlHelperFactory`; the fixture fix above resolved it.
+- Not done: a mutation check, because the developer ruled out touching production code. The admin-role claim path is not tested, and no pages were run in a browser.
+
+---
+
+## 2026-12-14: Remaining Moq-testable UsersController paths
+
+**Change.**
+- Added 9 cases to `Controllers/UsersControllerTests.cs`:
+  - `Login` (GET): an authenticated user is redirected to `Posts/Index`; an anonymous user gets the login view.
+  - `Logout`: signs out once with the cookie scheme, never signs in, and redirects to `Users/Login`.
+  - `Login` (POST): signs out before signing in, and the hardcoded admin email gets exactly one `Admin` role claim.
+  - `Profile`: a null or empty user name returns 404 without reading `Users`; an unknown user name returns 404; an existing user name returns the view with that user.
+- Added a `RecordAuthenticationCalls` helper to the fixture, which records the order of sign-out and sign-in calls.
+- Removed 2 tests after a necessity review:
+  - `Login_NoUsersRegistered_...`: it duplicated the unknown-email case of the no-match theory.
+  - A `Register` (GET) test: that action has no logic to test.
+- No production code was changed.
+
+**Attribution.**
+- AI contribution: mapped which `UsersController` paths had no tests, wrote the tests, and reviewed every test for redundancy.
+- Human decision: the developer chose "tests only" (no production changes), picked which redundant tests to remove, and kept the sign-out order test, the `TagColor` default-value test and the extra theory cases.
+
+**Verification (2026-12-14).**
+- `dotnet build`: 0 errors and 0 warnings.
+- `dotnet test`: 26 of 26 passed (17 existing, 9 new).
+- Not done: mutation checks, because `UsersController.cs` holds uncommitted developer edits. Also not covered: the `Register` (POST) success and duplicate paths (they still need the EF test-provider ADR). No pages were run in a browser.
+
+---
+
+## 2026-12-14: PostsController unit tests
+
+**Change.**
+- Added `Controllers/PostsControllerTests.cs`, 12 cases covering the actions that work with Moq:
+  - `AddComment`: creates the comment for the post and the user ID from the claim (a theory, including Turkish text), and returns the JSON payload the jQuery caller reads.
+  - `Create` (POST): invalid input returns the view without saving; valid input creates an inactive post for the current user and redirects to `Index`; the form can't publish a post.
+  - `Edit` (GET): a null or unknown ID returns 404; an existing ID returns the copied fields and all tags.
+  - `Edit` (POST): invalid input returns the view with all tags without saving; valid input saves the copied post with the same `tagIds` and redirects to `List`; an empty tag selection is passed through.
+- Not covered:
+  - `Index`, `Details` and `List`, which need the EF test-provider ADR;
+  - `Create` (GET), which has no logic;
+  - `PublishedOn`, which comes from `DateTime.Now`;
+  - known or undefined behavior: anonymous requests, empty comment text, and non-admins publishing through `Edit`.
+- Logged 11 new findings in `docs/technical-debt.md`.
+- No production code was changed.
+
+**Attribution.**
+- AI contribution: analyzed `PostsController`, wrote the test plan, the tests and the defect list.
+- Human decision: the developer limited the work to unit tests (no integration tests, no production changes).
+
+**Verification (2026-12-14).**
+- `dotnet build --no-incremental`: 0 errors and 0 warnings.
+- `dotnet test`: 38 of 38 passed (26 existing, 12 new).
+- Mutation checks on `PostsController.cs` (no uncommitted edits), one at a time, restored with `git checkout`:
+  - `Create` sets `IsActive = true`: 2 tests failed.
+  - `Edit` (POST) `ModelState` check removed: 1 failed.
+  - `AddComment` saves `PostId = 0`: 2 failed.
+  - `Edit` (GET) gives the view an empty tag list: 1 failed.
+- Not verified: no pages were run in a browser.
+
+---
+
 ## Commit status
 
 - **How it was committed:**
