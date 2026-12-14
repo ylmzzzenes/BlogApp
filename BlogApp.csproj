@@ -16,4 +16,12 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- The test project lives under this folder; keep it out of the app's default globs. -->
+  <ItemGroup>
+    <Compile Remove="tests\**" />
+    <Content Remove="tests\**" />
+    <EmbeddedResource Remove="tests\**" />
+    <None Remove="tests\**" />
+  </ItemGroup>
+
 </Project>
