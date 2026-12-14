@@ -16,7 +16,7 @@ using System.Text.Json;
 namespace BlogApp.Tests.Controllers
 {
     // Index, Details and List end in ToListAsync/FirstOrDefaultAsync, which a list-backed IQueryable
-    // can't run; they need the EF test-provider decision (ADR) and are not covered here.
+    // can't run. They are covered in PostsControllerDatabaseTests (SQLite in-memory, ADR 0003).
     // PublishedOn is not asserted: the controller reads DateTime.Now directly (docs/technical-debt.md).
     public class PostsControllerTests
     {

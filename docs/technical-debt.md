@@ -19,13 +19,13 @@ Known defects and planned refactors in the current code. Fix an item only when i
 - The tag badges on the details page link to `/posts/tag/{url}`, but the route is `posts/tags/{tag}` (`Views/Posts/Details.cshtml`).
 - `Register` (POST) adds the error "Username ya da Email Kullanımda." when the username or email is taken, but then redirects to `Login`. The error is discarded, so the user sees the login page as if registration worked. It should return `View(model)` (`UsersController.Register`).
 - The `Login` (POST) error says "Kullanıcı adı veya şifre yanlış" (username or password wrong), but login is by email (`UsersController.Login`).
-- `Login` (POST) queries with synchronous `FirstOrDefault`, and `Profile` does too, against the async standard in `.claude/rules/controllers.md`. `UsersControllerTests` rely on that synchronous query: making it async needs the EF test-provider decision (ADR) first, or those tests will break.
-- `Register` (POST) on a free username and email, and the duplicate case above, can't be unit-tested with Moq, because the action calls `FirstOrDefaultAsync` on the repository `IQueryable`. Covering them needs the same EF test-provider decision.
+- `Login` (POST) queries with synchronous `FirstOrDefault`, and `Profile` does too, against the async standard in `.claude/rules/controllers.md`. `UsersControllerTests` rely on that synchronous query. Making it async means moving those tests to database-backed tests (ADR 0003).
+- `Register` (POST) on a free username and email, and the duplicate case above, have no tests yet. The action calls `FirstOrDefaultAsync`, so they need database-backed tests (ADR 0003).
 - A tag whose `Color` is null renders the classes `bg-` and `text-` with no color name, because `tag.Color?.ToCssClassName()` yields null (`Views/Posts/Details.cshtml`). `ToCssClassName` itself is covered by unit tests. The null case lives in the view and needs a fallback there.
 - `Details` with an unknown URL returns `View(null)`. The view then throws `NullReferenceException` (500) instead of returning 404 (`PostsController.Details`).
 - `Details` doesn't filter on `IsActive`, so unpublished posts are public to anyone who has the URL (`PostsController.Details`).
 - `Edit` (POST) with invalid input shows the form again with every tag unchecked. The view checks tags against `model.Tags`, which the form doesn't post, and the selected `tagIds` are ignored (`PostsController.Edit`, `Views/Posts/Edit.cshtml`).
-- `Edit` (GET) and `Edit` (POST) look up the post with synchronous `FirstOrDefault`, against the async standard. Like `Login`, their `PostsControllerTests` rely on that: making them async needs the EF test-provider decision first. `Edit` (POST) also loads the post twice: once in the controller (for `IsActive` and the 404) and again in `EfPostRepository.EditPost`.
+- `Edit` (GET) and `Edit` (POST) look up the post with synchronous `FirstOrDefault`, against the async standard. Like `Login`, their `PostsControllerTests` rely on that. Making them async means moving those tests to `PostsControllerDatabaseTests` (ADR 0003). `Edit` (POST) also loads the post twice: once in the controller (for `IsActive` and the 404) and again in `EfPostRepository.EditPost`.
 - `Create` and `Edit` don't validate the `Url` format. A URL containing `/` can't match `posts/details/{url}`, so the post's link returns 404 (`PostCreateViewModel.Url`).
 - After a comment is added, the counter shows `4` instead of `4 adet yorum`: the script sets `#commentCount` to `parseInt("3 adet yorum") + 1` (`Views/Posts/Details.cshtml`).
 - Minor:
@@ -41,7 +41,6 @@ Known defects and planned refactors in the current code. Fix an item only when i
 - `List` shows every post to a user with any role claim, not only `Admin` (`PostsController.List`). This is latent while `Admin` is the only role.
 - `Index` has no `OrderBy`, so the order of posts isn't guaranteed.
 - `AddComment` and `Create` read `DateTime.Now` directly. `PublishedOn` can't be controlled in unit tests, so `PostsControllerTests` doesn't assert it. A fix would inject `TimeProvider`.
-- `Index`, `Details` and `List` (`ToListAsync`/`FirstOrDefaultAsync`) can't be unit-tested with Moq. Covering them needs the EF test-provider decision (ADR).
 - The `NewPosts` view component doesn't filter on `IsActive`, so unpublished posts appear in the sidebar.
 - No `HomeController`: `/` and the `UseExceptionHandler("Home/Error")` path both return 404.
 - `UseStaticFiles` and seeding run after `UseRouting`/`UseAuthentication` in `Program.cs`.

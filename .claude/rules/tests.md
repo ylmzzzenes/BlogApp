@@ -8,17 +8,22 @@ paths:
 
 ## Current implementation
 - One test project: `tests/BlogApp.Tests/BlogApp.Tests.csproj` (`net8.0`, xUnit v2). It is in `BlogApp.sln` under the `tests` solution folder and references `../../BlogApp.csproj`.
-- Packages: `Microsoft.NET.Test.Sdk`, `xunit`, `xunit.runner.visualstudio` and `Moq` (4.20.72). `Xunit` is a global using in the csproj. There is no assertion or coverage library.
+- Packages: `Microsoft.NET.Test.Sdk`, `xunit`, `xunit.runner.visualstudio`, `Moq` (4.20.72) and `Microsoft.EntityFrameworkCore.Sqlite` (8.0.0, the app's EF Core version; ADR 0003). `Xunit` is a global using in the csproj. There is no assertion or coverage library.
 - `BlogApp.csproj` excludes `tests\**` from its globs. Without that exclusion the app compiles the test files and fails with CS0579 (duplicate attributes). Keep it (ADR 0002).
 - The test project enforces the root `.editorconfig` at build time (`EnforceCodeStyleInBuild`), so IDE1006 naming warnings apply to test code.
-- Existing tests: `tests/BlogApp.Tests/Entity/TagColorExtensionsTests.cs`, `tests/BlogApp.Tests/Controllers/UsersControllerTests.cs`, `tests/BlogApp.Tests/Controllers/PostsControllerTests.cs` and `tests/BlogApp.Tests/Models/PostCreateViewModelTests.cs`.
+- Existing tests:
+  - Mock-based: `Entity/TagColorExtensionsTests.cs`, `Controllers/UsersControllerTests.cs`, `Controllers/PostsControllerTests.cs` and `Models/PostCreateViewModelTests.cs`.
+  - Database-backed (SQLite in-memory): `Controllers/PostsControllerDatabaseTests.cs` and `Data/Concrete/EfCore/EfPostRepositoryTests.cs`.
+
+  All paths are under `tests/BlogApp.Tests/`.
+- `TestSupport/TestDatabase.cs` gives each test its own SQLite in-memory database: `Seed(...)` to arrange, `CreateContext()` to act and check.
 - Action attributes (`[Authorize]`, `[HttpPost]`) are checked with reflection in the controller tests. Whether sign-in redirects actually work needs an integration test.
 - Controller tests build the controller directly. They set `ControllerContext.HttpContext` to a `DefaultHttpContext` whose `RequestServices` returns a mocked `IAuthenticationService` (that's where `SignInAsync`/`SignOutAsync` resolve it), and they set `TempData` (`View()` reads it) and `Url` (`RedirectToAction()` reads it) explicitly. See `UsersControllerTests`.
 
 ## Standards
 
 ### Structure and naming
-- Mirror the app's folders and namespaces: tests for `Entity/TagColorExtensions.cs` go in `tests/BlogApp.Tests/Entity/TagColorExtensionsTests.cs`, in namespace `BlogApp.Tests.Entity`. Name the class `<TypeUnderTest>Tests`.
+- Mirror the app's folders and namespaces: tests for `Entity/TagColorExtensions.cs` go in `tests/BlogApp.Tests/Entity/TagColorExtensionsTests.cs`, in namespace `BlogApp.Tests.Entity`. Name the class `<TypeUnderTest>Tests`. A controller's database-backed tests go in a separate `<Controller>DatabaseTests` class, so the mock-based setup stays separate. Repository tests are always database-backed and keep the `<TypeUnderTest>Tests` name. Shared helpers go in `TestSupport/`.
 - Name test methods `Method_Scenario_ExpectedResult`, with every segment in PascalCase (for example `ToCssClassName_UndefinedValue_ReturnsEmptyString`). Names state behavior, not implementation details. Async test methods end with `Async` (IDE1006 enforces it), for example `Login_InvalidModelState_ReturnsViewWithSameModelWithoutQueryingUsersAsync`.
 - Identifiers are English. Turkish appears only in expected UI strings.
 
@@ -35,12 +40,17 @@ paths:
 ### Isolation
 - Unit tests don't touch SQL Server/LocalDB, `SeedData`, the file system (`wwwroot/img`), the network or the system clock. Pass time or other environment values in as inputs instead.
 - Don't start the web host (`WebApplicationFactory`, `Program`). Startup runs migrations and seeding against LocalDB. Integration tests need an approved ADR first.
-- Don't use `BlogContext` with a real provider. Choosing an EF test provider (InMemory, SQLite) is an architectural decision and needs an ADR.
+- Use `BlogContext` only through `TestDatabase` (SQLite in-memory, ADR 0003). Never point it at SQL Server/LocalDB, and don't use the EF InMemory provider.
+- Database-backed tests:
+  - Arrange with `Seed`, and act and check with separate contexts from `CreateContext()`. A single context fills navigation properties from tracked entities and hides a missing `Include`.
+  - Build only the data the test needs, including the required relations (a `Post` needs a `User`). Use `example.com` emails and no real personal data.
+  - SQLite compares text case-sensitively and the app's SQL Server collation doesn't. Use the stored case in queries, and don't assert case-dependent behavior. Without an `OrderBy`, compare results without order (`.Order()` on the IDs).
+  - The schema comes from `EnsureCreated()`, not the migrations. Migrations stay covered by `dotnet ef migrations has-pending-model-changes`.
 
 ### Moq
 - Moq is the approved mocking library. Keep it at 4.20.2 or later.
 - Mock the interfaces in `Data/Abstract` (`IPostRepository` and the others) only to test the caller's use of their write methods (`Verify` calls and arguments), or to supply simple synchronous `IQueryable` data.
-- A Moq `IQueryable` built from `List<T>.AsQueryable()` doesn't support EF async operators: `ToListAsync` and `FirstOrDefaultAsync` throw `InvalidOperationException`. Most controller actions use them, so don't fake an async query provider by hand. Raise the EF provider decision instead.
+- A Moq `IQueryable` built from `List<T>.AsQueryable()` doesn't support EF async operators: `ToListAsync` and `FirstOrDefaultAsync` throw `InvalidOperationException`. Don't fake an async query provider by hand. Test those actions as database-backed tests with the real EF repositories instead.
 - Never mock the type under test, entities, view models or extension methods. Prefer real objects when they're simple to build.
 - Use `MockBehavior.Default`. Verify only the interactions that are part of the expected behavior, not every call.
 
