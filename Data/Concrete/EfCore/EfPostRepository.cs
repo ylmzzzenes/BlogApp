@@ -19,19 +19,6 @@ namespace BlogApp.Data.Concrete.EfCore
             _context.Posts.Add(post);
             _context.SaveChanges();
         }
-        public void EditPost(Post post)
-        {
-            var entity = _context.Posts.FirstOrDefault(x => x.PostId == post.PostId);
-            if(entity != null)
-                {
-                    entity.Title = post.Title;
-                entity.Content = post.Content;
-                entity.Description = post.Description;
-                entity.Url = post.Url;
-                entity.IsActive = post.IsActive;
-                _context.SaveChanges();
-            }
-        }
 
         public void EditPost(Post post, int[] tagIds)
         {
