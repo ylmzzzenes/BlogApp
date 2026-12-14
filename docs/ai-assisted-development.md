@@ -430,6 +430,38 @@ dotnet ef migrations has-pending-model-changes       # "No changes have been mad
 
 ---
 
+## 2026-12-15: Details returns 404 for unknown and unpublished posts (plan step 3 of 4)
+
+**Change.**
+- `PostsController.Details`: a null or empty URL returns `NotFound()` without querying. An unknown URL or an unpublished post returns `NotFound()` for every user. Before, it returned `View(null)` (a 500 in the view), and unpublished posts were public.
+- `NewPosts` (sidebar): lists only published posts. The filter comes before `Take(5)`, so an unpublished post doesn't take a place.
+- Tests:
+  - `PostsControllerDatabaseTests`: unknown URL; unpublished post, anonymous and as admin.
+  - `PostsControllerTests`: a null or empty URL returns 404 without reading `Posts`.
+  - New `ViewComponents/NewPostsTests` (database-backed): only published posts; the five newest published posts, newest first.
+- `docs/technical-debt.md`: removed the three fixed items. `.claude/rules/tests.md`: lists the new test file.
+
+**Attribution.**
+- AI contribution: implemented the fix and the tests, found that the sidebar would otherwise link to 404 pages, ran the checks.
+- Human decision: the developer chose 404 for every user (no preview for authors or admins) and to include the sidebar in this step.
+
+**Verification (2026-12-15).**
+- `dotnet build --no-incremental`: 0 errors and 0 warnings. A first build failed on a missing `using` in the new test file (`IViewComponentResult`); it was fixed.
+- `dotnet test`: 87 of 87 passed (80 existing, 7 new cases).
+- Mutation checks, one at a time, restored from byte-for-byte copies (the fix was uncommitted):
+  - `Details` shows unpublished posts: 2 tests failed.
+  - No 404 when no post is found: 3 failed.
+  - No empty-URL guard: 2 failed.
+  - `NewPosts` without the filter: 2 failed.
+  - `NewPosts` filtering after `Take(5)`: 1 failed.
+- Manual check against the local app after a clean rebuild:
+  - the sidebar and the `Index` list show the same 5 published posts, so `tinymce-docs` dropped out of the sidebar;
+  - `/posts/details/Angular` and `/posts/details/aspnet-core` return 200;
+  - `/posts/details/PHP` and `/posts/details/tinymce-docs` (unpublished), an unknown URL and an empty URL return 404.
+- Not verified: the 404 page's appearance (the app has no custom error page; see the `HomeController` item).
+
+---
+
 ## Commit status
 
 - **How it was committed:**

@@ -13,7 +13,7 @@ paths:
 - The test project enforces the root `.editorconfig` at build time (`EnforceCodeStyleInBuild`), so IDE1006 naming warnings apply to test code.
 - Existing tests:
   - Mock-based: `Entity/TagColorExtensionsTests.cs`, `Controllers/UsersControllerTests.cs`, `Controllers/PostsControllerTests.cs` and `Models/PostCreateViewModelTests.cs`.
-  - Database-backed (SQLite in-memory): `Controllers/PostsControllerDatabaseTests.cs` and `Data/Concrete/EfCore/EfPostRepositoryTests.cs`.
+  - Database-backed (SQLite in-memory): `Controllers/PostsControllerDatabaseTests.cs`, `Data/Concrete/EfCore/EfPostRepositoryTests.cs` and `ViewComponents/NewPostsTests.cs`. A type tested only against the database keeps the `<TypeUnderTest>Tests` name.
 
   All paths are under `tests/BlogApp.Tests/`.
 - `TestSupport/TestDatabase.cs` gives each test its own SQLite in-memory database: `Seed(...)` to arrange, `CreateContext()` to act and check.
