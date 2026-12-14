@@ -179,6 +179,42 @@ namespace BlogApp.Tests.Controllers
                 model.Comments.Select(comment => (comment.Text, comment.User.UserName)).Order());
         }
 
+        [Fact]
+        public async Task Details_UnknownUrl_ReturnsNotFoundAsync()
+        {
+            // Arrange
+            _database.Seed(CreatePost(CreateUser("author"), "aspnet-core", isActive: true));
+
+            // Act
+            var result = await _controller.Details("no-such-post");
+
+            // Assert
+            Assert.IsType<NotFoundResult>(result);
+        }
+
+        // Unpublished posts aren't public, not even to their author or an admin (they use List and Edit).
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task Details_UnpublishedPost_ReturnsNotFoundForEveryUserAsync(bool signedInAsAdmin)
+        {
+            // Arrange: signedInAsAdmin comes from InlineData.
+            var author = CreateUser("author");
+            _database.Seed(CreatePost(author, "draft", isActive: false));
+            if (signedInAsAdmin)
+            {
+                SetUser(
+                    new Claim(ClaimTypes.NameIdentifier, author.UserId.ToString()),
+                    new Claim(ClaimTypes.Role, "Admin"));
+            }
+
+            // Act
+            var result = await _controller.Details("draft");
+
+            // Assert
+            Assert.IsType<NotFoundResult>(result);
+        }
+
         // List
 
         [Fact]

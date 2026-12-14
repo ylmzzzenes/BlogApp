@@ -71,6 +71,23 @@ namespace BlogApp.Tests.Controllers
             IsActive = isActive
         };
 
+        // Details
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public async Task Details_NullOrEmptyUrl_ReturnsNotFoundWithoutQueryingPostsAsync(string? url)
+        {
+            // Arrange: url comes from InlineData.
+
+            // Act
+            var result = await _controller.Details(url!);
+
+            // Assert
+            Assert.IsType<NotFoundResult>(result);
+            _postRepositoryMock.VerifyGet(repository => repository.Posts, Times.Never());
+        }
+
         // AddComment
 
         [Theory]
