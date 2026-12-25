@@ -12,7 +12,7 @@ Known defects and planned refactors in the current code. Fix an item only when i
 | Neither Edit action checks post ownership | `PostsController.Edit` | Any signed-in user can edit any post |
 | `Post.Content` is rendered with `Html.Raw` and never sanitized | `Views/Posts/Details.cshtml` | Stored XSS |
 | The AJAX `success` handler appends the new comment's `text`, `username` and `avatar` with a template literal, unescaped | `Views/Posts/Details.cshtml` | Self-XSS: a comment's HTML runs in the poster's browser (Razor encodes it after a reload) |
-| Seed data contains real-looking emails and shared plaintext passwords | `SeedData.cs` | Unsafe outside local development |
+| Seed data contains real-looking emails, and the seeded users share one plaintext password (from `SeedData:UserPassword`) | `SeedData.cs` | Unsafe outside local development |
 
 ## Behavior defects
 

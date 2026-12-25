@@ -29,9 +29,12 @@ namespace BlogApp.Data.Concrete.EfCore
                 
                 if (!context.Users.Any())
                 {
+                    // Without a configured password the seeded users get a random one and cannot sign in.
+                    var configuredPassword = app.ApplicationServices.GetRequiredService<IConfiguration>()["SeedData:UserPassword"];
+                    var seedUserPassword = string.IsNullOrWhiteSpace(configuredPassword) ? Guid.NewGuid().ToString("N") : configuredPassword;
                     context.Users.AddRange(
-                        new User { UserName="EnesYılmaz",Image="p2.jpg", Name="Enes Yılmaz",Email="enesyilmaz.ey3@gmail.com",Password="01021622"},                    
-                        new User { UserName="SultanYılmaz", Image = "p3.jpg", Name="Sultan Yılmaz",Email="sultanyilmaz.ey3@gmail.com",Password="01021622"}                    
+                        new User { UserName="EnesYılmaz",Image="p2.jpg", Name="Enes Yılmaz",Email="enesyilmaz.ey3@gmail.com",Password=seedUserPassword},                    
+                        new User { UserName="SultanYılmaz", Image = "p3.jpg", Name="Sultan Yılmaz",Email="sultanyilmaz.ey3@gmail.com",Password=seedUserPassword}                    
                         );
                     context.SaveChanges();
                 }

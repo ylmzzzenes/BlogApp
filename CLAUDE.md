@@ -19,7 +19,7 @@ The `BlogApp` connection string targets `(localdb)\MSSQLLocalDB`, so the app run
 
 - `Program.cs` registers `BlogContext`, four scoped repositories, and cookie auth (`LoginPath = /Users/Login`). Every startup runs `SeedData.SeedTestData`, which applies pending migrations and seeds empty tables.
 - Repositories: interfaces in `Data/Abstract` expose `IQueryable<T>` plus write methods, and the EF classes in `Data/Concrete/EfCore` call `SaveChanges` per write. Controllers and view components compose reads; writes go through repositories.
-- Auth is custom cookie claims, not Identity: `NameIdentifier`=UserId, `Name`=UserName, `GivenName`=Name, `UserData`=avatar file. The `Admin` role comes from one hardcoded email in `UsersController.Login`, which matches a seeded user (use seeded users to log in locally).
+- Auth is custom cookie claims, not Identity: `NameIdentifier`=UserId, `Name`=UserName, `GivenName`=Name, `UserData`=avatar file. The `Admin` role comes from one hardcoded email in `UsersController.Login`, which matches a seeded user (use seeded users to log in locally; set their password with `dotnet user-secrets set "SeedData:UserPassword" "<password>"` before the first run).
 - Custom routes come before the default one: `posts/details/{url}`, `posts/tags/{tag}`, `profile/{username}`.
 - Front end: Bootstrap 5, Bootstrap Icons, jQuery and TinyMCE from CDNs. `Post.Content` is HTML. Images are file names under `wwwroot/img`.
 
